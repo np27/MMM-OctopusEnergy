@@ -1,0 +1,23 @@
+{
+  "name": "mmm-octopusenergy",
+  "version": "1.0.0",
+  "description": "Live Octopus Energy Home Mini usage and cost for MagicMirror²",
+  "main": "MMM-OctopusEnergy.js",
+  "scripts": {
+    "discover": "node scripts/discover.js",
+    "preview": "node serve.js"
+  },
+  "keywords": [
+    "magicmirror",
+    "magicmirror2",
+    "octopus energy",
+    "home mini",
+    "smart meter",
+    "energy"
+  ],
+  "author": "np27",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

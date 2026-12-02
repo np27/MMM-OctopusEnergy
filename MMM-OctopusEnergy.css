@@ -1,0 +1,800 @@
+/* =========================================================
+   MMM-OctopusEnergy
+   Live Home Mini energy card — same visual language as the
+   recent dashboard modules (MMM-Hive / MMM-Traffic / FPL).
+   ========================================================= */
+
+.mmm-octo {
+  /* Surfaces */
+  --octo-panel-top: rgba(21, 33, 52, 0.92);
+  --octo-panel-bottom: rgba(11, 19, 31, 0.94);
+  --octo-tile: rgba(255, 255, 255, 0.035);
+  --octo-tile-line: rgba(255, 255, 255, 0.055);
+  --octo-line: rgba(255, 255, 255, 0.08);
+
+  /* Type */
+  --octo-text: #eef3fa;
+  --octo-muted: #94a4ba;
+  --octo-caption: #79899f;
+
+  /* Accents */
+  --octo-blue: #4aa8f0;
+  --octo-cyan: #46c6e0;
+  --octo-green: #2ecf8f;
+  --octo-amber: #f2a33c;
+  --octo-orange: #f97316;
+  --octo-red: #f0555f;
+
+  /* Geometry */
+  --octo-w: 600px;
+  --octo-pad: 16px;
+  --octo-gap: 12px;
+  --octo-radius: 18px;
+  --octo-tile-radius: 13px;
+
+  /* Scale */
+  --octo-title: 17px;
+  --octo-subtitle: 13px;
+  --octo-power: 58px;
+  --octo-power-unit: 21px;
+  --octo-cost: 29px;
+  --octo-cost-unit: 14px;
+  --octo-label: 11px;
+  --octo-tile-value: 26px;
+  --octo-tile-unit: 12px;
+  --octo-note: 10.5px;
+  --octo-icon: 21px;
+  --octo-head-icon: 22px;
+  --octo-chart-h: 58px;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--octo-w);
+  margin: 0 auto;
+  color: var(--octo-text);
+  font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mmm-octo *,
+.mmm-octo *::before,
+.mmm-octo *::after {
+  box-sizing: inherit;
+}
+
+.octo-svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+/* =========================================================
+   Panel
+   ========================================================= */
+
+.octo-panel {
+  width: 100%;
+  padding: var(--octo-pad);
+  border-radius: var(--octo-radius);
+  background: linear-gradient(180deg, var(--octo-panel-top), var(--octo-panel-bottom));
+  border: 1px solid var(--octo-tile-line);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Transparent mode: panel: false */
+.mmm-octo--plain .octo-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* =========================================================
+   Header
+   ========================================================= */
+
+.octo-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: var(--octo-gap);
+  border-bottom: 1px solid var(--octo-line);
+  text-align: left;
+}
+
+.octo-head-icon {
+  display: flex;
+  flex: 0 0 auto;
+  font-size: var(--octo-head-icon);
+  color: var(--octo-blue);
+  filter: drop-shadow(0 0 9px rgba(74, 168, 240, 0.28));
+}
+
+.octo-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.octo-title {
+  font-size: var(--octo-title);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.octo-subtitle {
+  margin-top: 1px;
+  font-size: var(--octo-subtitle);
+  color: var(--octo-muted);
+}
+
+.octo-meta {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.octo-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(46, 207, 143, 0.12);
+  border: 1px solid rgba(46, 207, 143, 0.28);
+  color: #7ff0bd;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.octo-live-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--octo-green);
+  box-shadow: 0 0 0 0 rgba(46, 207, 143, 0.5);
+  animation: octo-pulse 2.4s ease-out infinite;
+}
+
+@keyframes octo-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(46, 207, 143, 0.42); }
+  70%  { box-shadow: 0 0 0 6px rgba(46, 207, 143, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 207, 143, 0); }
+}
+
+.octo-updated {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--octo-caption);
+  white-space: nowrap;
+}
+
+/* =========================================================
+   Live hero
+   ========================================================= */
+
+.octo-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 2px 0;
+  text-align: left;
+}
+
+.octo-hero-main {
+  min-width: 0;
+}
+
+.octo-power {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--octo-power);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--octo-text);
+  text-shadow: 0 0 32px rgba(74, 168, 240, 0.2);
+}
+
+.octo-power-unit {
+  font-size: var(--octo-power-unit);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--octo-muted);
+}
+
+.octo-power-label {
+  margin-top: 7px;
+  font-size: var(--octo-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--octo-muted);
+}
+
+.octo-cost {
+  flex: 0 0 auto;
+  padding-left: 16px;
+  border-left: 1px solid var(--octo-line);
+  text-align: right;
+}
+
+.octo-cost-value {
+  font-size: var(--octo-cost);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.octo-cost-value span {
+  font-size: var(--octo-cost-unit);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--octo-muted);
+}
+
+.octo-cost-label {
+  margin-top: 4px;
+  font-size: var(--octo-note);
+  color: var(--octo-caption);
+}
+
+/* Load level */
+.octo-meter {
+  position: relative;
+  height: 7px;
+  margin: 14px 0 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.octo-meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(25% - 1px),
+    rgba(255, 255, 255, 0.07) calc(25% - 1px),
+    rgba(255, 255, 255, 0.07) 25%
+  );
+  pointer-events: none;
+}
+
+.octo-meter-fill {
+  display: block;
+  height: 100%;
+  width: var(--octo-level, 0%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2f8fe0, var(--octo-cyan));
+  box-shadow: 0 0 12px rgba(74, 168, 240, 0.35);
+  transition: width 0.5s ease;
+}
+
+/* =========================================================
+   Stat tiles
+   ========================================================= */
+
+.octo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--octo-gap);
+}
+
+.octo-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 13px 7px 11px;
+  border-radius: var(--octo-tile-radius);
+  background: var(--octo-tile);
+  border: 1px solid var(--octo-tile-line);
+}
+
+.octo-tile-icon {
+  display: flex;
+  margin-bottom: 1px;
+  font-size: var(--octo-icon);
+}
+
+.octo-tile--today .octo-tile-icon { color: var(--octo-blue); }
+.octo-tile--cost  .octo-tile-icon { color: var(--octo-green); }
+.octo-tile--base  .octo-tile-icon { color: var(--octo-cyan); }
+.octo-tile--peak  .octo-tile-icon { color: var(--octo-amber); }
+
+.octo-label {
+  max-width: 100%;
+  font-size: var(--octo-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--octo-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.octo-tile-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--octo-tile-value);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.octo-unit {
+  font-size: var(--octo-tile-unit);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--octo-muted);
+}
+
+.octo-note {
+  max-width: 100%;
+  font-size: var(--octo-note);
+  color: var(--octo-caption);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================
+   Rolling chart
+   ========================================================= */
+
+.octo-chart {
+  margin-top: 14px;
+  padding: 10px 12px 8px;
+  border-radius: var(--octo-tile-radius);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--octo-tile-line);
+}
+
+.octo-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--octo-muted);
+}
+
+.octo-chart-now {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--octo-caption);
+  white-space: nowrap;
+}
+
+.octo-chart-svg {
+  display: block;
+  width: 100%;
+  height: var(--octo-chart-h);
+  color: var(--octo-blue);
+  overflow: visible;
+}
+
+.octo-chart-grid {
+  stroke: rgba(255, 255, 255, 0.055);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.octo-chart-nowline {
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.octo-chart-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.octo-chart-area {
+  fill: currentColor;
+  opacity: 0.11;
+}
+
+.octo-chart-dot {
+  fill: currentColor;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+/* =========================================================
+   Footer
+   ========================================================= */
+
+.octo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--octo-caption);
+  text-align: left;
+}
+
+.octo-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.octo-credit-dot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--octo-green);
+  box-shadow: 0 0 7px rgba(46, 207, 143, 0.6);
+}
+
+.octo-credit strong {
+  color: var(--octo-text);
+  font-weight: 600;
+}
+
+.octo--stale .octo-credit-dot {
+  background: var(--octo-amber);
+  box-shadow: none;
+}
+
+.octo-sep {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.octo-source {
+  color: var(--octo-caption);
+  white-space: nowrap;
+}
+
+/* =========================================================
+   States
+   ========================================================= */
+
+.octo--high .octo-power {
+  color: var(--octo-amber);
+  text-shadow: 0 0 32px rgba(242, 163, 60, 0.24);
+}
+
+.octo--high .octo-power-label {
+  color: #f6c47e;
+}
+
+.octo--high .octo-meter-fill {
+  background: linear-gradient(90deg, #d99a2b, var(--octo-amber));
+  box-shadow: 0 0 14px rgba(242, 163, 60, 0.38);
+}
+
+.octo--high .octo-chart-svg {
+  color: var(--octo-amber);
+}
+
+.octo--very-high .octo-power {
+  color: var(--octo-red);
+  text-shadow: 0 0 32px rgba(240, 85, 95, 0.26);
+}
+
+.octo--very-high .octo-power-label {
+  color: #ff9a9f;
+}
+
+.octo--very-high .octo-meter-fill {
+  background: linear-gradient(90deg, #d8484f, var(--octo-red));
+  box-shadow: 0 0 14px rgba(240, 85, 95, 0.4);
+}
+
+.octo--very-high .octo-chart-svg {
+  color: var(--octo-red);
+}
+
+.octo--export .octo-power {
+  color: var(--octo-green);
+  text-shadow: 0 0 32px rgba(46, 207, 143, 0.22);
+}
+
+.octo--export .octo-power-label {
+  color: #7ff0bd;
+}
+
+.octo--export .octo-meter-fill {
+  background: linear-gradient(90deg, #22b877, var(--octo-green));
+  box-shadow: 0 0 14px rgba(46, 207, 143, 0.36);
+}
+
+.octo--export .octo-chart-svg {
+  color: var(--octo-green);
+}
+
+.octo--stale .octo-power,
+.octo--stale .octo-cost-value,
+.octo--stale .octo-tile-value {
+  color: var(--octo-muted);
+  text-shadow: none;
+}
+
+.octo--stale .octo-power-unit,
+.octo--stale .octo-cost-value span,
+.octo--stale .octo-unit {
+  color: var(--octo-caption);
+}
+
+.octo--stale .octo-live-pill {
+  background: rgba(242, 163, 60, 0.12);
+  border-color: rgba(242, 163, 60, 0.3);
+  color: #f6c47e;
+}
+
+.octo--stale .octo-live-dot {
+  background: var(--octo-amber);
+  box-shadow: none;
+  animation: none;
+}
+
+.octo--stale .octo-meter-fill {
+  background: linear-gradient(90deg, #6b7b90, #94a4ba);
+  box-shadow: none;
+}
+
+.octo--stale .octo-chart-svg {
+  color: #6b7b90;
+}
+
+.octo-alert {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(242, 163, 60, 0.1);
+  border: 1px solid rgba(242, 163, 60, 0.25);
+  color: #f6c47e;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.octo-alert-icon {
+  display: flex;
+  flex: 0 0 auto;
+  font-size: 14px;
+}
+
+/* Loading / error, used by the real module */
+
+.octo-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 26px 10px;
+  font-size: 13px;
+  color: var(--octo-muted);
+}
+
+.octo-state-body {
+  min-width: 0;
+  text-align: left;
+}
+
+.octo-state-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--octo-text);
+}
+
+.octo-state--error .octo-state-title {
+  color: #ffb4b4;
+}
+
+.octo-state .octo-svg {
+  flex: 0 0 auto;
+  font-size: 18px;
+  color: var(--octo-blue);
+}
+
+.octo-state--loading .octo-svg {
+  animation: octo-breathe 1.4s ease-in-out infinite;
+}
+
+.octo-state--error {
+  color: #ffb4b4;
+}
+
+.octo-state--error .octo-svg {
+  color: var(--octo-red);
+}
+
+.octo-state-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--octo-caption);
+}
+
+@keyframes octo-breathe {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+
+/* Skeleton */
+
+.octo-skeleton {
+  padding-top: 2px;
+}
+
+.octo-sk-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.octo-bar {
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.045),
+    rgba(255, 255, 255, 0.11),
+    rgba(255, 255, 255, 0.045)
+  );
+  background-size: 200% 100%;
+  animation: octo-shimmer 1.6s linear infinite;
+}
+
+.octo-bar--power {
+  width: 220px;
+  height: 46px;
+}
+
+.octo-bar--cost {
+  width: 90px;
+  height: 28px;
+}
+
+.octo-bar--meter {
+  height: 7px;
+  margin-bottom: 16px;
+}
+
+.octo-sk-grid .octo-sk-tile {
+  gap: 6px;
+  padding: 13px 9px 11px;
+}
+
+.octo-bar--label {
+  width: 60%;
+  height: 8px;
+}
+
+.octo-bar--value {
+  width: 75%;
+  height: 20px;
+}
+
+.octo-bar--note {
+  width: 50%;
+  height: 7px;
+}
+
+.octo-bar--chart {
+  height: 58px;
+  margin-top: 14px;
+}
+
+@keyframes octo-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* =========================================================
+   Narrow mode (.xsmall)
+   Same tokens, one source of truth. Four stats become 2×2.
+   ========================================================= */
+
+.xsmall .mmm-octo {
+  --octo-w: 420px;
+  --octo-pad: 12px;
+  --octo-gap: 9px;
+  --octo-title: 15px;
+  --octo-subtitle: 11.5px;
+  --octo-power: 46px;
+  --octo-power-unit: 17px;
+  --octo-cost: 24px;
+  --octo-cost-unit: 12px;
+  --octo-label: 9.5px;
+  --octo-tile-value: 21px;
+  --octo-tile-unit: 11px;
+  --octo-note: 10px;
+  --octo-icon: 19px;
+  --octo-head-icon: 19px;
+  --octo-chart-h: 48px;
+}
+
+.xsmall .octo-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.xsmall .octo-updated {
+  display: none;
+}
+
+.xsmall .octo-hero {
+  gap: 10px;
+}
+
+.xsmall .octo-cost {
+  padding-left: 12px;
+}
+
+.xsmall .octo-chart {
+  margin-top: 10px;
+  padding: 8px 10px 6px;
+}
+
+.xsmall .octo-foot {
+  font-size: 10px;
+}
+
+.xsmall .octo-alert {
+  font-size: 10px;
+}
+
+.xsmall .octo-bar--power {
+  width: 160px;
+  height: 38px;
+}
+
+.xsmall .octo-bar--cost {
+  width: 70px;
+  height: 24px;
+}
+
+.xsmall .octo-bar--chart {
+  height: 48px;
+}
