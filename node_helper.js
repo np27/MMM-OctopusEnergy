@@ -89,6 +89,7 @@ module.exports = NodeHelper.create({
 
 		this.tariff = null;
 		this.tariffAt = 0;
+		this.tariffFailedAt = 0;
 
 		this.lastStats = null;
 		this.lastError = null;
@@ -168,14 +169,21 @@ module.exports = NodeHelper.create({
 					tariff = Promise.resolve(self.tariff || null);
 				} else if (self.tariff && Date.now() - self.tariffAt < cfg.tariffInterval) {
 					tariff = Promise.resolve(self.tariff);
+				} else if (self.tariffFailedAt &&
+					Date.now() - self.tariffFailedAt < 15 * 60000) {
+					/* Back off after a failure so a tariff outage does not eat
+					 * into the telemetry rate limit. */
+					tariff = Promise.resolve(self.tariff || null);
 				} else {
 					tariff = self.fetchTariff(cfg, identity.accountNumber)
 						.then(function (value) {
 							self.tariff = value;
 							self.tariffAt = Date.now();
+							self.tariffFailedAt = 0;
 							return value;
 						})
 						.catch(function (error) {
+							self.tariffFailedAt = Date.now();
 							console.log("[MMM-OctopusEnergy] Tariff lookup failed: " +
 								cleanError(error));
 							return self.tariff || null;
@@ -288,7 +296,7 @@ module.exports = NodeHelper.create({
 		}
 
 		if (this.identity && Date.now() - this.identityAt < DISCOVERY_TTL &&
-			this.identity.accountNumber === cfg.accountNumber) {
+			(!cfg.accountNumber || this.identity.accountNumber === cfg.accountNumber)) {
 			return Promise.resolve(this.identity);
 		}
 
@@ -492,7 +500,7 @@ module.exports = NodeHelper.create({
 
 function buildStats(live, today, tariff, cfg, nowMs) {
 	var points = (live || [])
-		.filter(function (point) { return point && isFinite(point.ms); })
+		.filter(function (point) { return point && isNum(point.ms); })
 		.sort(function (a, b) { return a.ms - b.ms; });
 
 	if (points.length === 0) {
@@ -501,7 +509,7 @@ function buildStats(live, today, tariff, cfg, nowMs) {
 
 	var latest = null;
 	for (var i = points.length - 1; i >= 0; i--) {
-		if (isFinite(points[i].demand)) {
+		if (isNum(points[i].demand)) {
 			latest = points[i];
 			break;
 		}
@@ -517,11 +525,11 @@ function buildStats(live, today, tariff, cfg, nowMs) {
 
 	var windowMs = Math.max(10, cfg.baseLoadWindow) * 60000;
 	var recent = points.filter(function (point) {
-		return isFinite(point.demand) && latest.ms - point.ms <= windowMs;
+		return isNum(point.demand) && latest.ms - point.ms <= windowMs;
 	});
 
 	if (recent.length === 0) {
-		recent = points.filter(function (point) { return isFinite(point.demand); });
+		recent = points.filter(function (point) { return isNum(point.demand); });
 	}
 
 	var baseWatts = quantile(recent.map(function (point) {
@@ -537,7 +545,7 @@ function buildStats(live, today, tariff, cfg, nowMs) {
 
 	var costPerHour = recentCostPerHour(points, latest);
 
-	if (costPerHour == null && rate != null && isFinite(watts)) {
+	if (costPerHour == null && rate != null && isNum(watts)) {
 		costPerHour = Math.abs(watts) / 1000 * rate / 100;
 	}
 
@@ -574,7 +582,7 @@ function buildStats(live, today, tariff, cfg, nowMs) {
 
 function summariseToday(points, cfg, tariff, fallbackRate) {
 	var valid = (points || []).filter(function (point) {
-		return point && isFinite(point.ms);
+		return point && isNum(point.ms);
 	});
 
 	var kwh = 0;
@@ -585,17 +593,17 @@ function summariseToday(points, cfg, tariff, fallbackRate) {
 	var peakAt = null;
 
 	valid.forEach(function (point) {
-		if (isFinite(point.consumptionDelta)) {
+		if (isNum(point.consumptionDelta)) {
 			kwh += point.consumptionDelta / 1000;
 			hasEnergy = true;
 		}
 
-		if (isFinite(point.costDeltaWithTax)) {
+		if (isNum(point.costDeltaWithTax)) {
 			energyCost += point.costDeltaWithTax / 100;
 			hasCost = true;
 		}
 
-		if (isFinite(point.demand) &&
+		if (isNum(point.demand) &&
 			(peakWatts == null || point.demand > peakWatts)) {
 			peakWatts = point.demand;
 			peakAt = point.readAt;
@@ -604,10 +612,10 @@ function summariseToday(points, cfg, tariff, fallbackRate) {
 
 	var standing = null;
 	if (cfg.includeStandingCharge) {
-		if (tariff && isFinite(tariff.standingCharge)) {
+		if (tariff && isNum(tariff.standingCharge)) {
 			standing = Number(tariff.standingCharge);
 		} else if (cfg.standingChargePencePerDay != null &&
-			isFinite(cfg.standingChargePencePerDay)) {
+			isNum(cfg.standingChargePencePerDay)) {
 			standing = Number(cfg.standingChargePencePerDay);
 		}
 	}
@@ -636,7 +644,7 @@ function summariseToday(points, cfg, tariff, fallbackRate) {
 
 function recentCostPerHour(points, latest) {
 	var recent = (points || []).filter(function (point) {
-		return isFinite(point.costDeltaWithTax) &&
+		return isNum(point.costDeltaWithTax) &&
 			point.ms <= latest.ms &&
 			latest.ms - point.ms <= 5 * 60000;
 	});
@@ -658,8 +666,8 @@ function effectiveRate(points) {
 	var kwh = 0;
 
 	(points || []).forEach(function (point) {
-		if (isFinite(point.costDeltaWithTax) &&
-			isFinite(point.consumptionDelta) && point.consumptionDelta > 0) {
+		if (isNum(point.costDeltaWithTax) &&
+			isNum(point.consumptionDelta) && point.consumptionDelta > 0) {
 			cost += point.costDeltaWithTax;
 			kwh += point.consumptionDelta / 1000;
 		}
@@ -683,7 +691,7 @@ function buildChart(points, endMs, count) {
 	}
 
 	points.forEach(function (point) {
-		if (!isFinite(point.demand) || point.ms < start || point.ms > end + 59999) {
+		if (!isNum(point.demand) || point.ms < start || point.ms > end + 59999) {
 			return;
 		}
 
@@ -872,6 +880,10 @@ function dateKey(timezone, date) {
 	return parts.year + "-" +
 		String(parts.month).padStart(2, "0") + "-" +
 		String(parts.day).padStart(2, "0");
+}
+
+function isNum(value) {
+	return typeof value === "number" && isFinite(value);
 }
 
 function toNumber(value) {
