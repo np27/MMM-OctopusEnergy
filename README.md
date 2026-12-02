@@ -73,6 +73,10 @@ Edit `MMM-OctopusEnergy/config.json`:
 the browser, so a key there would be visible in the page's JavaScript. Keeping
 it in `config.json` means the frontend never sees it.
 
+MagicMirror serves the `modules` directory over HTTP, but that route is covered
+by its `ipWhitelist`. Keep the mirror on a trusted network, or supply the key
+through the environment instead (below) if other people can reach it.
+
 You can also use environment variables instead:
 
 ```bash
@@ -133,6 +137,9 @@ card title is hidden automatically.
 | `meterMaxWatts` | `8000` | Full-scale value for the load bar. |
 | `accountNumber` | `""` | Optional non-secret override. `config.json` wins. |
 | `deviceId` | `""` | Optional non-secret override. `config.json` wins. |
+
+The helper also reads `apiUrl` from `config.json` or `OCTOPUS_API_URL`, which is
+useful if Octopus moves the GraphQL endpoint again.
 
 ## How the data is fetched
 

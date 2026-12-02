@@ -529,6 +529,12 @@ function buildStats(live, today, tariff, cfg, nowMs) {
 	}), 0.1);
 
 	var rate = effectiveRate(recent.slice(-30));
+	if (rate == null) {
+		/* Live reads sometimes arrive without a cost delta. Fall back to the
+		 * last couple of hours of half-hourly billing data. */
+		rate = effectiveRate((today || []).slice(-4));
+	}
+
 	var costPerHour = recentCostPerHour(points, latest);
 
 	if (costPerHour == null && rate != null && isFinite(watts)) {
